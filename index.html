@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宣傳推介文書 - 綜合練習</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6; 
+            --doc-bg: #ffffff;
+            --text-main: #3d4852;
+            
+            --candy-pink: #ffb5a7;
+            --candy-peach: #fcd5ce;
+            --candy-yellow: #fdf0d5;
+            --candy-mint: #d8e2dc;
+            --candy-blue: #a3c4f3;
+            --candy-purple: #c8b6ff;
+
+            --strong-blue: #0984e3;
+            --strong-orange: #e17055;
+            --strong-green: #00b894;
+            --strong-pink: #ff7675;
+            --strong-purple: #6c5ce7;
+            --strong-yellow: #fdcb6e;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "Heiti TC", sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#d1d8e0 2px, transparent 2px);
+            background-size: 30px 30px;
+            margin: 0; padding: 0; color: var(--text-main); line-height: 1.7;
+        }
+
+        /* 頂部導航列 */
+        .top-nav {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px);
+            padding: 12px 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            z-index: 1000; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px;
+            border-bottom: 3px dashed var(--candy-pink); box-sizing: border-box;
+        }
+        .nav-btn {
+            background: #ffffff; color: #6b7a8f; border: 2px solid var(--border-color);
+            padding: 6px 15px; border-radius: 25px; font-size: 0.95rem; font-weight: 900;
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .nav-btn:hover { background: var(--candy-yellow); border-color: #f6e58d; transform: scale(1.05) rotate(-1deg); color: #3d4852; }
+        .nav-btn.active { background: var(--candy-pink); border-color: var(--candy-pink); color: white; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255, 181, 167, 0.5); }
+
+        /* 左下角懸浮下載工具列 */
+        .floating-actions { position: fixed; bottom: 15px; left: 15px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+        .action-btn { padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 900; cursor: pointer; border: none; box-shadow: 0 3px 10px rgba(0,0,0,0.1); transition: all 0.3s; display: flex; align-items: center; gap: 8px; opacity: 0.9; }
+        .action-btn.pdf-btn { background: var(--strong-blue); color: white; }
+        .action-btn.word-btn { background: #2b579a; color: white; }
+        .action-btn.img-btn { background: #00b894; color: white; }
+        .action-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 6px 15px rgba(0,0,0,0.2); opacity: 1; }
+
+        /* 文件容器與頁面切換 */
+        .document-container { max-width: 1050px; margin: 80px auto 30px; background: var(--doc-bg); border-radius: 30px; box-shadow: 0 15px 35px rgba(0,0,0,0.08); padding: 40px 50px; min-height: 800px; position: relative; }
+        .page { display: none; animation: bounceIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .page.active { display: block; }
+        @keyframes bounceIn { 0% { opacity: 0; transform: translateY(30px) scale(0.98); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+
+        /* 標題與背景資料樣式 */
+        .title-wrapper { display: flex; align-items: center; justify-content: flex-start; gap: 20px; margin-bottom: 25px; }
+        .num-bubble { position: relative; width: 70px; height: 70px; flex-shrink: 0; }
+        .num-bubble .bg-blob { position: absolute; width: 100%; height: 100%; background: var(--candy-peach); border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; animation: morph 3s ease-in-out infinite; }
+        .num-bubble .num { position: absolute; font-size: 35px; font-weight: 900; color: #e17055; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2;}
+        .main-title { font-size: 2.2rem; color: #2d3436; margin: 0; letter-spacing: 2px; font-weight: 900; }
+        @keyframes morph { 0%, 100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; } 50% { border-radius: 70% 30% 50% 50% / 30% 30% 70% 70%; } }
+        
+        .intro-box { display: flex; flex-wrap: wrap; gap: 25px; background: #fffcf5; border: 3px solid var(--candy-yellow); border-radius: 20px; padding: 30px; margin-bottom: 40px; box-shadow: inset 0 0 15px rgba(0,0,0,0.02);}
+        .intro-text { flex: 1; min-width: 300px; font-weight: bold; color: #4a5568; line-height: 1.8; font-size: 1.05rem; }
+        .intro-task { flex: 0 0 320px; background: #fff; border-radius: 15px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 2px dashed #f1c40f;}
+
+        /* 遊戲互動區塊共用 */
+        .game-section { background: #fff; border: 3px dashed #cbd5e0; border-radius: 20px; padding: 25px; margin-bottom: 35px; box-shadow: inset 0 0 15px rgba(0,0,0,0.02); }
+        .instruction { font-weight: bold; font-size: 1.05em; color: #2d3436; background: #fdfdfd; padding: 15px 20px; border-radius: 12px; border-left: 8px solid var(--candy-pink); margin-bottom: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 8px; }
+        .instruction-header { display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 10px;}
+        .score-display { display: inline-flex; align-items: center; padding: 5px 15px; background: #ffffff; border: 3px dashed; border-radius: 25px; font-weight: 900; font-size: 1.1rem; box-shadow: 0 4px 8px rgba(0,0,0,0.04); margin-left: auto; }
+        .reset-btn { padding: 10px 25px; border-radius: 50px; font-size: 1.05rem; font-weight: 900; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 2px solid; margin-top: 20px;}
+        .reset-btn:hover { transform: translateY(-2px) scale(1.05); }
+
+        /* 選項 Chips 樣式 */
+        .q-options-container { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 25px; justify-content: center; background: #fdfdfd; padding: 20px; border-radius: 12px; border: 2px solid #e2e8f0; }
+        .mc-chip { background: #fff; border: 2px solid var(--candy-blue); color: #0984e3; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 900; transition: all 0.2s; box-shadow: 0 3px 5px rgba(0,0,0,0.05); font-size: 0.95rem; user-select: none;}
+        .mc-chip:hover { background: var(--candy-blue); color: #fff; transform: translateY(-2px); }
+        .mc-chip.selected { background: var(--strong-blue); color: #fff; border-color: var(--strong-blue); box-shadow: 0 4px 10px rgba(9, 132, 227, 0.3); transform: scale(1.05); }
+        .mc-chip.used { opacity: 0.5; transform: scale(0.9); pointer-events: none; border-style: dashed; display: none;} 
+        .mc-chip.wrong { background: #ffeaea; border-color: #ff7675; color: #ff7675; animation: shakeTF 0.4s; }
+        
+        /* 互動填充框 */
+        @keyframes border-glow { 0% { border-color: #fdcb6e; box-shadow: 0 0 5px rgba(253, 203, 110, 0.4); } 50% { border-color: #e17055; box-shadow: 0 0 12px rgba(225, 112, 85, 0.6); } 100% { border-color: #fdcb6e; box-shadow: 0 0 5px rgba(253, 203, 110, 0.4); } }
+        .match-blank { display: inline-flex; align-items: center; justify-content: center; min-width: 150px; min-height: 36px; padding: 4px 12px; background-color: #fff9db; color: #e17055; font-weight: 900; font-size: 0.95rem; cursor: pointer; transition: all 0.3s; border: 3px solid #fdcb6e; border-radius: 8px; box-shadow: 0 3px 5px rgba(0,0,0,0.05); animation: border-glow 2s infinite ease-in-out; vertical-align: middle; box-sizing: border-box; text-align: center; word-break: break-word; }
+        .match-blank:hover { background-color: #fff3b0; transform: scale(1.03); }
+        .match-blank.correct { border-color: #00b894; color: #00b894; background-color: #e6fff8; animation: none; box-shadow: inset 0 2px 4px rgba(0,184,148,0.1); }
+        @keyframes shakeTF { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px) rotate(-2deg); } 75% { transform: translateX(5px) rotate(2deg); } }
+
+        /* 任務一：卡片排版 */
+        .chicken-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .chicken-card { background: #fff; border: 2px solid #e2e8f0; border-radius: 15px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 8px rgba(0,0,0,0.04); transition: 0.3s; }
+        .chicken-card:hover { transform: translateY(-5px); border-color: var(--candy-blue); box-shadow: 0 8px 15px rgba(0,0,0,0.08); }
+        .chicken-img { width: 100%; height: 180px; object-fit: cover; background: #f1f2f6; border-bottom: 2px solid #e2e8f0;}
+        .chicken-info { padding: 15px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+        .chicken-tag { background: #f4f9ff; color: #0984e3; padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; font-weight: bold; border-left: 4px solid #0984e3;}
+
+        /* 任務二：自由發揮與紅點 */
+        .free-textarea { width: 100%; border: 2px dashed #cbd5e0; border-radius: 10px; padding: 12px; box-sizing: border-box; font-family: inherit; font-size: 1rem; color: #3d4852; font-weight: bold; transition: 0.3s; background: #f8fafc; outline: none; min-height: 80px; resize: vertical; margin-top: 8px;}
+        .free-textarea:focus { border-color: var(--candy-purple); background: #faf5ff; box-shadow: 0 0 10px rgba(200, 182, 255, 0.4); }
+        .free-textarea.wrong-empty { border-color: #ff7675; background: #ffeaea; animation: shakeTF 0.4s; }
+        .free-textarea.correct-filled { border-style: solid; border-color: #00b894; background: #e6fff8; color: #00b894;}
+        
+        .hint-dot { position: absolute; left: -15px; top: 10px; width: 14px; height: 14px; background-color: #ff4757; border-radius: 50%; cursor: pointer; animation: pulse-red 2s infinite; transition: transform 0.2s; z-index: 10;}
+        .hint-dot:hover { transform: scale(1.2); animation: none; }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(255, 71, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); } }
+        .ans-red { display: none; color: #ff7675; font-weight: 900; margin-top: 10px; font-size: 0.95rem; line-height: 1.5; border-left: 3px solid #ff7675; padding-left: 8px;}
+
+        /* 任務二：思考引導區塊 */
+        .think-guide { font-size: 0.9rem; color: #0984e3; font-weight: bold; background: #e0f2fe; padding: 10px 15px; border-radius: 8px; border-left: 4px solid #0984e3; margin-bottom: 5px;}
+
+        /* 任務三：文章填空 */
+        .content-box { display: flex; flex-direction: column; gap: 15px; }
+        .content-row { display: flex; background: #fffcf5; border-radius: 12px; overflow: hidden; border: 2px solid var(--candy-yellow); align-items: stretch;}
+        .content-label { background: var(--candy-yellow); color: #2d3436; font-weight: 900; padding: 15px; display: flex; align-items: center; justify-content: center; width: 120px; font-size: 1.05rem;}
+        .content-text { padding: 15px 20px; flex: 1; font-weight: bold; color: #4a5568; line-height: 2; font-size: 1.05rem; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;}
+        
+        .paragraph-box { background: #fdfdfd; border: 2px solid #e2e8f0; padding: 20px 25px; border-radius: 12px; font-weight: bold; color: #4a5568; line-height: 2.2; font-size: 1.05rem; box-shadow: 0 4px 6px rgba(0,0,0,0.02);}
+
+        /* 總分動畫特效 */
+        .highlight-pulse { animation: resultPulse 2s; }
+        @keyframes resultPulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* 全螢幕彈出提示框 */
+        .error-modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(45, 52, 54, 0.7); z-index: 2000; backdrop-filter: blur(5px); justify-content: center; align-items: center; }
+        .error-modal-box { background: #fff; border-radius: 15px; padding: 25px 30px; max-width: 450px; width: 90%; position: relative; text-align: left; border-top: 8px solid #ff7675; box-shadow: 0 15px 35px rgba(0,0,0,0.2); animation: bounceIn 0.3s; }
+        .error-close-btn { position: absolute; top: 12px; right: 15px; background: #f1f2f6; border: none; color: #747d8c; font-size: 1.1rem; cursor: pointer; border-radius: 50%; width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; transition: 0.3s; }
+        .error-close-btn:hover { background: #ff7675; color: white; transform: rotate(90deg); }
+
+        @media (max-width: 850px) {
+            .document-container { padding: 30px 20px; margin-top: 100px; }
+            .chicken-grid { grid-template-columns: 1fr 1fr; }
+            .instruction-header { flex-direction: column; align-items: flex-start; }
+            .score-display { margin-left: 0; }
+            .content-row { flex-direction: column; }
+            .content-label { width: 100%; padding: 10px; }
+        }
+        @media (max-width: 500px) {
+            .chicken-grid { grid-template-columns: 1fr; }
+        }
+
+        /* PDF 列印設定 */
+        @media print {
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .top-nav, .floating-actions, .reset-btn, .hint-dot, .q-options-container, .error-modal-overlay { display: none !important; }
+            .ans-red { display: block !important; }
+            .match-blank { border: none; color: #3d4852; background: transparent; box-shadow: none; animation: none; padding: 0; min-width: auto; min-height: auto;}
+            @page { margin: 10mm; }
+            body { background: #fff !important; }
+            .document-container { margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; max-width: 100% !important; }
+            .page { display: none !important; }
+            .page.active { display: block !important; opacity: 1 !important; transform: none !important; animation: none !important;}
+            .free-textarea { border: 1px solid #cbd5e0 !important; background: #fff !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部導航列 -->
+    <div class="top-nav">
+        <button class="nav-btn active" onclick="switchPage(1)">3 綜合練習</button>
+    </div>
+
+    <!-- 匯出工具列 -->
+    <div class="floating-actions">
+        <button class="action-btn pdf-btn" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> 儲存本頁 (PDF)</button>
+        <button class="action-btn word-btn" onclick="exportHTMLToWord()"><i class="fa-solid fa-file-word"></i> 儲存本頁 (Word)</button>
+        <button class="action-btn img-btn" onclick="exportToImage(this)"><i class="fa-solid fa-image"></i> 儲存本頁 (圖片)</button>
+    </div>
+
+    <div id="exportContent" class="document-container">
+        
+        <div id="page1" class="page active">
+            <div class="title-wrapper">
+                <div class="num-bubble">
+                    <div class="bg-blob"></div>
+                    <div class="num">3</div>
+                </div>
+                <h1 class="main-title">綜合練習</h1>
+            </div>
+
+            <!-- 背景資料區塊 -->
+            <div class="intro-box">
+                <div class="intro-text">
+                    <h3 style="color: #2d3436; margin-top: 0; font-size: 1.3rem; border-bottom: 3px solid var(--candy-yellow); display: inline-block; padding-bottom: 5px;"><i class="fa-solid fa-store"></i> 背景資料：</h3>
+                    <p>你和四位朋友一起合資經營的炸雞小吃店，即將於下月在旺角正式開張。食材採用不含激素和抗生素的美國進口雞，以自家調配的炸粉製作，讓炸雞口感更酥脆。</p>
+                    <p>為了吸引顧客，你們打算從不同的宣傳媒介推廣炸雞店。</p>
+                </div>
+                <div class="intro-task">
+                    <h3 style="color: #e17055; text-align: center; margin-top: 0; font-size: 1.4rem; letter-spacing: 2px;">你的任務</h3>
+                    <p style="font-weight: bold; color: #4a5568;">請根據情景，參考以下資料，為小吃店制定宣傳策略。</p>
+                    <ul style="color: #4a5568; font-weight: bold; line-height: 2;">
+                        <li><i class="fa-solid fa-play" style="color: #f1c40f; font-size: 0.8em;"></i> 創作炸雞名稱</li>
+                        <li><i class="fa-solid fa-play" style="color: #f1c40f; font-size: 0.8em;"></i> 制定宣傳策略</li>
+                        <li><i class="fa-solid fa-play" style="color: #f1c40f; font-size: 0.8em;"></i> 草擬宣傳內容</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ================= 任務一：構思名稱 (配對) ================= -->
+            <div class="game-section" id="task1" style="border-color: var(--candy-blue);">
+                <div class="instruction" style="border-color: var(--strong-blue); background: #f4f9ff;">
+                    <div class="instruction-header">
+                        <span><i class="fa-solid fa-pen-nib" style="color: var(--strong-blue);"></i> 任務一：構思炸雞名稱（趣味配對）</span>
+                        <div class="score-display" style="border-color: var(--strong-blue); color: var(--strong-blue);">得分：<span id="score-task1">0</span> 分</div>
+                    </div>
+                    <span style="font-weight: normal; font-size: 0.95em; color: #636e72; margin-top: 5px;">
+                        請為以下各款炸雞，挑選最具吸引力的名稱。<br>
+                        <strong>玩法：</strong>點選上方藍色選項卡片，再點擊下方對應的<strong style="color:#e17055;">黃色閃爍格子</strong>。<strong style="color:#00b894;">（選對得 2 分，選錯扣 1 分。選對後選項會消失喔！）</strong>
+                    </span>
+                </div>
+
+                <div class="q-options-container" id="bank-task1" style="border-color: var(--candy-blue);">
+                    <button class="mc-chip" data-text="甜蜜蜜酒香玫瑰炸雞" onclick="selectT1Chip(this)">甜蜜蜜酒香玫瑰炸雞</button>
+                    <button class="mc-chip" data-text="夠薑黃金炸雞" onclick="selectT1Chip(this)">夠薑黃金炸雞</button>
+                    <button class="mc-chip" data-text="韓式芝香甜辣炸雞" onclick="selectT1Chip(this)">韓式芝香甜辣炸雞</button>
+                    <button class="mc-chip" data-text="台式九層塔蒜香炸雞" onclick="selectT1Chip(this)">台式九層塔蒜香炸雞</button>
+                    <button class="mc-chip" data-text="雙重芝士沙拉炸雞" onclick="selectT1Chip(this)">雙重芝士沙拉炸雞</button>
+                    <button class="mc-chip" data-text="港式茶香炸雞" onclick="selectT1Chip(this)">港式茶香炸雞</button>
+                </div>
+
+                <div class="chicken-grid">
+                    <!-- Item 1 -->
+                    <div class="chicken-card">
+                        <img src="l1p21.jpg" class="chicken-img" alt="蜜糖玫瑰炸雞">
+                        <div class="chicken-info">
+                            <div class="chicken-tag">調味食材：蜜糖、自家調製酒香玫瑰醬</div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-weight: 900; color: #2d3436;">名稱：</span>
+                                <span class="match-blank" style="flex:1;" onclick="fillT1Blank(this, '甜蜜蜜酒香玫瑰炸雞', '注意調味食材有「蜜糖」和「玫瑰」，哪一個名稱最符合呢？')"><i class="fa-solid fa-hand-pointer"></i> 點擊填入</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Item 2 -->
+                    <div class="chicken-card">
+                        <img src="l1p22.jpg" class="chicken-img" alt="黃金炸雞">
+                        <div class="chicken-info">
+                            <div class="chicken-tag">調味食材：咸蛋黃、薑蓉</div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-weight: 900; color: #2d3436;">名稱：</span>
+                                <span class="match-blank" style="flex:1;" onclick="fillT1Blank(this, '夠薑黃金炸雞', '調味食材有「咸蛋黃」和「薑蓉」，炸出來會呈現金黃色且帶有薑味喔！')"><i class="fa-solid fa-hand-pointer"></i> 點擊填入</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Item 3 -->
+                    <div class="chicken-card">
+                        <img src="l1p23.jpg" class="chicken-img" alt="甜辣炸雞">
+                        <div class="chicken-info">
+                            <div class="chicken-tag">調味食材：芝麻、韓式甜辣醬</div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-weight: 900; color: #2d3436;">名稱：</span>
+                                <span class="match-blank" style="flex:1;" onclick="fillT1Blank(this, '韓式芝香甜辣炸雞', '這是經典的韓式口味，帶有芝麻香和甜辣口感，請找找相關關鍵字！')"><i class="fa-solid fa-hand-pointer"></i> 點擊填入</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Item 4 -->
+                    <div class="chicken-card">
+                        <img src="l1p24.jpg" class="chicken-img" alt="蒜香炸雞">
+                        <div class="chicken-info">
+                            <div class="chicken-tag">調味食材：九層塔葉、蒜蓉、牛油</div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-weight: 900; color: #2d3436;">名稱：</span>
+                                <span class="match-blank" style="flex:1;" onclick="fillT1Blank(this, '台式九層塔蒜香炸雞', '九層塔和蒜蓉是台式料理常見的經典辛香料組合喔！')"><i class="fa-solid fa-hand-pointer"></i> 點擊填入</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Item 5 -->
+                    <div class="chicken-card">
+                        <img src="l1p25.jpg" class="chicken-img" alt="沙拉炸雞">
+                        <div class="chicken-info">
+                            <div class="chicken-tag">調味食材：丹麥車打芝士、義大利水牛芝士、沙拉醬</div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-weight: 900; color: #2d3436;">名稱：</span>
+                                <span class="match-blank" style="flex:1;" onclick="fillT1Blank(this, '雙重芝士沙拉炸雞', '使用了兩種不同的芝士，加上沙拉醬，口感應該很濃郁，名稱是什麼呢？')"><i class="fa-solid fa-hand-pointer"></i> 點擊填入</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Item 6 -->
+                    <div class="chicken-card">
+                        <img src="l1p26.jpg" class="chicken-img" alt="茶香炸雞">
+                        <div class="chicken-info">
+                            <div class="chicken-tag">調味食材：香草、港式紅茶</div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-weight: 900; color: #2d3436;">名稱：</span>
+                                <span class="match-blank" style="flex:1;" onclick="fillT1Blank(this, '港式茶香炸雞', '結合了港式特色，最明顯的調味料是紅茶，茶香是最大的賣點！')"><i class="fa-solid fa-hand-pointer"></i> 點擊填入</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button class="reset-btn" onclick="resetTask1()" style="background: #fff; color: var(--strong-blue); border-color: #cbd5e0;">
+                        <i class="fa-solid fa-rotate-right"></i> 重置任務一
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= 任務二：制定宣傳策略 (自由創作) ================= -->
+            <div class="game-section" id="task2" style="border-color: var(--candy-purple);">
+                <div class="instruction" style="border-color: var(--strong-purple); background: #faf5ff;">
+                    <div class="instruction-header">
+                        <span><i class="fa-solid fa-chess-knight" style="color: var(--strong-purple);"></i> 任務二：制定宣傳策略（自由創作）</span>
+                        <div class="score-display" style="border-color: var(--strong-purple); color: var(--strong-purple);">得分：<span id="score-task2">0</span> 分</div>
+                    </div>
+                    <span style="font-weight: normal; font-size: 0.95em; color: #636e72; margin-top: 5px;">
+                        請根據前面的背景資料，為小吃店構思宣傳策略。<br>
+                        <strong>玩法：</strong>請在下方框內輸入你的想法。完成後點擊「提交策略」。<strong style="color:#00b894;">（有填寫的欄位各得 2 分，未填寫的欄位各扣 1 分）</strong><br>
+                        💡 提示：點擊左側「紅點」可隨時查看參考答案喔！
+                    </span>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <!-- 賣點 -->
+                    <div style="position: relative; padding-left: 20px;">
+                        <span class="hint-dot" onclick="toggleDisplay('ans-t2-1')"></span>
+                        <span style="font-weight: 900; color: #2d3436; font-size: 1.1rem; display: block; margin-bottom: 5px;">賣點：</span>
+                        <div class="think-guide">
+                            <i class="fa-regular fa-lightbulb"></i> 思考引導：<br>
+                            1. 我們的炸雞選用了什麼特別的食材？<br>
+                            2. 炸雞的口感有什麼獨特之處？
+                        </div>
+                        <textarea id="t2-1" class="free-textarea" placeholder="請自由輸入你的想法..."></textarea>
+                        <div id="ans-t2-1" class="ans-red">參考答案：食材健康、口味豐富</div>
+                    </div>
+
+                    <!-- 目標顧客 -->
+                    <div style="position: relative; padding-left: 20px;">
+                        <span class="hint-dot" onclick="toggleDisplay('ans-t2-2')"></span>
+                        <span style="font-weight: 900; color: #2d3436; font-size: 1.1rem; display: block; margin-bottom: 5px;">目標顧客：</span>
+                        <div class="think-guide">
+                            <i class="fa-regular fa-lightbulb"></i> 思考引導：<br>
+                            1. 這種創新口味和特設打卡牆的店面，最容易吸引哪個年齡層的人？<br>
+                            2. 他們有什麼樣的消費習慣或喜好？
+                        </div>
+                        <textarea id="t2-2" class="free-textarea" placeholder="請自由輸入你的想法..."></textarea>
+                        <div id="ans-t2-2" class="ans-red">參考答案：年輕人 (年輕人喜歡創新口味；小店又特設「打卡」牆，方便拍照)</div>
+                    </div>
+
+                    <!-- 宣傳渠道 -->
+                    <div style="position: relative; padding-left: 20px;">
+                        <span class="hint-dot" onclick="toggleDisplay('ans-t2-3')"></span>
+                        <span style="font-weight: 900; color: #2d3436; font-size: 1.1rem; display: block; margin-bottom: 5px;">宣傳渠道：</span>
+                        <div class="think-guide">
+                            <i class="fa-regular fa-lightbulb"></i> 思考引導：<br>
+                            1. 我們的目標顧客平時最常接觸哪種媒體？<br>
+                            2. 哪種宣傳方式最能配合「打卡」的特性來快速傳播？
+                        </div>
+                        <textarea id="t2-3" class="free-textarea" placeholder="請自由輸入你的想法..."></textarea>
+                        <div id="ans-t2-3" class="ans-red">參考答案：網絡社交平台、雜誌</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="reset-btn" onclick="submitTask2()" style="background: var(--strong-purple); color: white; border-color: var(--strong-purple);">
+                        <i class="fa-solid fa-paper-plane"></i> 提交策略
+                    </button>
+                    <button class="reset-btn" onclick="resetTask2()" style="background: #fff; color: #a0aec0; border-color: #cbd5e0; margin-left: 10px;">
+                        <i class="fa-solid fa-rotate-right"></i> 重新作答
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= 任務三：草擬宣傳內容 (雙區域選詞填充) ================= -->
+            <div class="game-section" id="task3" style="border-color: var(--candy-mint);">
+                <div class="instruction" style="border-color: var(--strong-green); background: #f8fbf9;">
+                    <div class="instruction-header">
+                        <span><i class="fa-solid fa-keyboard" style="color: var(--strong-green);"></i> 任務三：草擬宣傳內容（選詞填充）</span>
+                        <div class="score-display" style="border-color: var(--strong-green); color: var(--strong-green);">得分：<span id="score-task3">0</span> 分</div>
+                    </div>
+                    <span style="font-weight: normal; font-size: 0.95em; color: #636e72; margin-top: 5px;">
+                        請利用下方的參考詞彙，完成餐廳的基本宣傳與食物特點介紹。<br>
+                        <strong>玩法：</strong>先點擊選單內的藍色選項，再點擊對應的<strong style="color:#e17055;">黃色閃爍格子</strong>。<strong style="color:#00b894;">（選對得 2 分並鎖定，選錯扣 1 分。點擊已對格子可撤銷）</strong><br>
+                        💡 提示：第一部分的詞彙不可互換；第二部分的口感形容詞則可以做多次選擇並靈活互換喔！
+                    </span>
+                </div>
+
+                <!-- 第一部分：基本資訊 & 裝潢 (嚴格配對) -->
+                <div style="font-weight: 900; font-size: 1.15rem; color: #2d3436; border-bottom: 2px solid var(--strong-green); padding-bottom: 5px; margin-bottom: 15px;">
+                    第一部分：基本資訊 & 裝潢（詞彙不可互換）
+                </div>
+                
+                <div class="q-options-container" id="bank-t3-p1" style="border-color: var(--candy-mint);">
+                    <button class="mc-chip" data-text="吃炸雞也要健康有層次" onclick="selectT3P1Chip(this)">吃炸雞也要健康有層次</button>
+                    <button class="mc-chip" data-text="不含激素和抗生素" onclick="selectT3P1Chip(this)">不含激素和抗生素</button>
+                    <button class="mc-chip" data-text="酥脆可口" onclick="selectT3P1Chip(this)">酥脆可口</button>
+                    <button class="mc-chip" data-text="田園色彩" onclick="selectT3P1Chip(this)">田園色彩</button>
+                    <button class="mc-chip" data-text="打卡留念" onclick="selectT3P1Chip(this)">打卡留念</button>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 40px; align-items: stretch;">
+                    <div style="flex: 0 0 300px; text-align: center;">
+                        <div style="background: var(--candy-yellow); color: #2d3436; font-weight: 900; padding: 10px; border-radius: 12px 12px 0 0; border: 2px solid #e2e8f0; border-bottom: none;">餐廳裝潢參考圖</div>
+                        <img src="l1p27.jpg" alt="餐廳外觀" style="width: 100%; object-fit: cover; border: 2px solid #e2e8f0; border-radius: 0 0 12px 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                    </div>
+                    
+                    <div class="content-box" style="flex: 1; justify-content: center;">
+                        <div class="content-row">
+                            <div class="content-label">宣傳口號</div>
+                            <div class="content-text">
+                                <span class="match-blank" style="flex:1;" onclick="fillT3P1Blank(this, '吃炸雞也要健康有層次', '填寫正確！口號非常響亮。', '這是一個宣傳口號，請尋找一句完整、精簡且能帶出「健康」與「口感」的句子！')"><i class="fa-solid fa-hand-pointer"></i> 點擊填入</span>
+                            </div>
+                        </div>
+                        <div class="content-row">
+                            <div class="content-label">用料</div>
+                            <div class="content-text">
+                                採用 <span class="match-blank" onclick="fillT3P1Blank(this, '不含激素和抗生素', '填寫正確！突顯了食材的健康。', '這裡是形容進口雞塊的品質或安全性，請找出與「健康、無添加」相關的詞彙！')"><i class="fa-solid fa-hand-pointer"></i></span> 的美國進口雞塊，搭配自家炸粉製作，更 <span class="match-blank" onclick="fillT3P1Blank(this, '酥脆可口', '填寫正確！精準描繪了炸雞的外皮。', '這裡是形容炸雞經過自家炸粉製作後的口感，炸雞外皮應該是怎樣的感覺呢？')"><i class="fa-solid fa-hand-pointer"></i></span>。
+                            </div>
+                        </div>
+                        <div class="content-row">
+                            <div class="content-label">餐廳裝潢</div>
+                            <div class="content-text">
+                                店外裝潢富 <span class="match-blank" onclick="fillT3P1Blank(this, '田園色彩', '填寫正確！完全符合圖片風格。', '請觀察左側的餐廳裝潢圖片，有綠色的屋頂和植物點綴，這種風格偏向哪一種類型？')"><i class="fa-solid fa-hand-pointer"></i></span>，可供食客 <span class="match-blank" onclick="fillT3P1Blank(this, '打卡留念', '填寫正確！抓住了年輕人的愛好。', '這間店的裝潢很有特色，現在的年輕人來到漂亮的特色店鋪最喜歡做什麼呢？')"><i class="fa-solid fa-hand-pointer"></i></span>。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第二部分：食物特點 (多重選項) -->
+                <div style="font-weight: 900; font-size: 1.15rem; color: #2d3436; border-bottom: 2px solid var(--strong-green); padding-bottom: 5px; margin-bottom: 15px;">
+                    第二部分：食物特點（詞彙可做多次選擇）
+                </div>
+
+                <div class="q-options-container" id="bank-t3-p2" style="border-color: var(--candy-mint);">
+                    <button class="mc-chip" data-text="皮脆肉嫩" onclick="selectT3P2Chip(this)">皮脆肉嫩</button>
+                    <button class="mc-chip" data-text="甜而不膩" onclick="selectT3P2Chip(this)">甜而不膩</button>
+                    <button class="mc-chip" data-text="濃厚又不失細緻" onclick="selectT3P2Chip(this)">濃厚又不失細緻</button>
+                    <button class="mc-chip" data-text="回味無窮" onclick="selectT3P2Chip(this)">回味無窮</button>
+                    <button class="mc-chip" data-text="層次豐富" onclick="selectT3P2Chip(this)">層次豐富</button>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <!-- 1, 2 -->
+                    <div class="paragraph-box" style="border-left: 6px solid var(--strong-orange);">
+                        <i class="fa-solid fa-caret-right" style="color: var(--strong-orange);"></i> 小吃店的主打「甜蜜蜜玫瑰酒香炸雞」，將紅酒融入玫瑰花糖中，充滿玫瑰酒香的雞翅 <span class="match-blank" onclick="fillT3P2Blank(this, ['皮脆肉嫩'], '非常準確！', '請注意語法結構！「充滿玫瑰酒香的雞翅...」這個位置需要一個直接描寫雞肉物理狀態的形容詞，例如外皮與肉質的對比喔！')"><i class="fa-solid fa-hand-pointer"></i></span>，吃起來 <span class="match-blank" onclick="fillT3P2Blank(this, ['甜而不膩', '層次豐富', '回味無窮'], '非常通順！這個語境下，這幾個形容美味的詞彙都可以靈活互換喔。', '這裡在形容加入了玫瑰花糖和蜜糖的味道，或是整體的美味感受，請選擇能表達味覺享受的詞彙！')"><i class="fa-solid fa-hand-pointer"></i></span>，充滿驚喜。
+                    </div>
+                    <!-- 3, 4 -->
+                    <div class="paragraph-box" style="border-left: 6px solid var(--strong-blue);">
+                        <i class="fa-solid fa-caret-right" style="color: var(--strong-blue);"></i> 喜歡重口味的可以選擇口感濃郁的「雙重芝士沙拉炸雞」，略帶酸甜的沙拉炸雞澆上融合丹麥車打芝士和義大利水牛芝士的醬汁，<span class="match-blank" onclick="fillT3P2Blank(this, ['甜而不膩', '層次豐富', '濃厚又不失細緻'], '精準！這幾個詞都能很好地形容多種食材混合後豐富多變的口感。', '兩種不同的芝士混合在一起，口感會變得比較厚重且多變，請找出能形容這種特性的詞彙！')"><i class="fa-solid fa-hand-pointer"></i></span>，讓人吃一口便 <span class="match-blank" onclick="fillT3P2Blank(this, ['回味無窮'], '搭配得宜！', '「讓人吃一口便...」後面通常接吃完之後的強烈延續感受，請選擇最符合這個語境的詞彙！')"><i class="fa-solid fa-hand-pointer"></i></span>。
+                    </div>
+                    <!-- 5 -->
+                    <div class="paragraph-box" style="border-left: 6px solid var(--strong-green);">
+                        <i class="fa-solid fa-caret-right" style="color: var(--strong-green);"></i> 當然還有口味清新的「港式茶香炸雞」，滲透著濃濃茶香的雞塊搭配香草的清新，<span class="match-blank" onclick="fillT3P2Blank(this, ['回味無窮', '層次豐富', '濃厚又不失細緻'], '完全正確！茶香搭配香草，味道不再單一，這些詞彙都能完美詮釋這種多變的味覺！', '茶香搭配清新香草，會讓整體味道變得多樣化。請找出能形容味道多變、有深度的詞彙！')"><i class="fa-solid fa-hand-pointer"></i></span>。
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 25px;">
+                    <button class="reset-btn" onclick="resetTask3()" style="background: #fff; color: var(--strong-green); border-color: #cbd5e0;">
+                        <i class="fa-solid fa-rotate-right"></i> 重置任務三
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= 總分結算 ================= -->
+            <div class="game-section" style="border-color: #f1c40f; background: #fffdf5; text-align: center; margin-top: 50px;">
+                <h2 style="color: #e67e22; margin-top: 0; font-size: 1.6rem;"><i class="fa-solid fa-trophy"></i> 學習成果總結</h2>
+                <p style="font-weight: bold; color: #4a5568; font-size: 1.05rem;">你已經完成了所有宣傳策略的綜合練習！點擊下方按鈕查看你的最終總得分。</p>
+                <button class="reset-btn" onclick="calculateTotalScore()" style="background: #f1c40f; color: #2d3436; border-color: #f1c40f; font-size: 1.2rem; padding: 12px 30px; box-shadow: 0 5px 15px rgba(241, 196, 15, 0.4);">
+                    <i class="fa-solid fa-ranking-star"></i> 結算總分
+                </button>
+                <div id="total-score-display" style="display: none; margin-top: 20px; font-size: 2.5rem; font-weight: 900; color: #d63031; text-shadow: 2px 2px 4px rgba(0,0,0,0.1);">
+                    總分：<span id="final-score-number">0</span> 分！
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 全螢幕彈出提示框 -->
+    <div id="feedback-modal" class="error-modal-overlay">
+        <div id="modal-box" class="error-modal-box">
+            <button class="error-close-btn" onclick="closeFeedbackModal()">✖</button>
+            <h3 id="feedback-title" style="margin-top: 0; font-size: 1.4rem;"></h3>
+            <p id="feedback-text" style="font-size: 1.05rem; color: #3d4852; font-weight: bold; line-height: 1.6; margin-bottom: 0;"></p>
+        </div>
+    </div>
+
+    <script>
+        // 提示框邏輯
+        function showModal(isSuccess, title, msg) {
+            const modalBox = document.getElementById('modal-box');
+            const modalTitle = document.getElementById('feedback-title');
+            const modalText = document.getElementById('feedback-text');
+
+            if (isSuccess) {
+                modalBox.style.borderTopColor = '#00b894';
+                modalTitle.style.color = '#00b894';
+                modalTitle.innerHTML = '<i class="fa-solid fa-circle-check"></i> ' + title;
+            } else {
+                modalBox.style.borderTopColor = '#ff7675';
+                modalTitle.style.color = '#ff7675';
+                modalTitle.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> ' + title;
+            }
+            modalText.innerHTML = msg;
+            document.getElementById('feedback-modal').style.display = 'flex';
+            if (isSuccess) {
+                setTimeout(() => { closeFeedbackModal(); }, 1500);
+            }
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedback-modal').style.display = 'none';
+        }
+
+        function toggleDisplay(id) {
+            const el = document.getElementById(id);
+            if(el) el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // 計分模組
+        let scoreT1 = 0, scoreT2 = 0, scoreT3 = 0;
+        function updateScore(task, val) {
+            if (task === 't1') { scoreT1 += val; document.getElementById('score-task1').innerText = scoreT1; }
+            if (task === 't2') { scoreT2 += val; document.getElementById('score-task2').innerText = scoreT2; }
+            if (task === 't3') { scoreT3 += val; document.getElementById('score-task3').innerText = scoreT3; }
+        }
+
+        // ================= 任務一邏輯 =================
+        let selChipT1 = null;
+        function selectT1Chip(chip) {
+            document.getElementById('bank-task1').querySelectorAll('.mc-chip').forEach(c => c.classList.remove('selected'));
+            chip.classList.add('selected');
+            selChipT1 = chip;
+        }
+
+        function fillT1Blank(slot, expected, errorMsg) {
+            if (slot.classList.contains('correct')) {
+                const text = slot.dataset.filled;
+                slot.innerHTML = '<i class="fa-solid fa-hand-pointer"></i> 點擊填入';
+                slot.classList.remove('correct');
+                delete slot.dataset.filled;
+                updateScore('t1', -2);
+                const chips = document.getElementById('bank-task1').querySelectorAll('.mc-chip');
+                for (let c of chips) {
+                    if (c.dataset.text === text) { c.classList.remove('used'); c.style.display = 'inline-block'; break; }
+                }
+                return;
+            }
+            if (!selChipT1) {
+                showModal(false, '請先選擇選項', '請先點選上方的炸雞名稱選項喔！');
+                return;
+            }
+
+            const selectedText = selChipT1.dataset.text;
+            if (selectedText === expected) {
+                slot.innerHTML = selectedText;
+                slot.classList.add('correct');
+                slot.dataset.filled = selectedText;
+                selChipT1.style.display = 'none';
+                selChipT1.classList.add('used');
+                selChipT1.classList.remove('selected');
+                selChipT1 = null;
+                updateScore('t1', 2);
+                showModal(true, '配對正確！', '太棒了，這個名稱完美符合調味食材！');
+            } else {
+                updateScore('t1', -1);
+                selChipT1.classList.remove('selected');
+                selChipT1.classList.add('wrong');
+                setTimeout(() => { document.querySelectorAll('#bank-task1 .mc-chip.wrong').forEach(c => c.classList.remove('wrong')); }, 400);
+                selChipT1 = null;
+                showModal(false, '想一想...', errorMsg);
+            }
+        }
+
+        function resetTask1() {
+            scoreT1 = 0; document.getElementById('score-task1').innerText = '0';
+            const container = document.getElementById('task1');
+            container.querySelectorAll('.match-blank').forEach(slot => {
+                slot.innerHTML = '<i class="fa-solid fa-hand-pointer"></i> 點擊填入';
+                slot.classList.remove('correct');
+                delete slot.dataset.filled;
+            });
+            document.getElementById('bank-task1').querySelectorAll('.mc-chip').forEach(c => {
+                c.classList.remove('selected', 'wrong', 'used');
+                c.style.display = 'inline-block';
+            });
+            selChipT1 = null;
+        }
+
+        // ================= 任務二邏輯 =================
+        let t2Submitted = false;
+        function submitTask2() {
+            if (t2Submitted) return; // 避免重複給分
+            const inputs = ['t2-1', 't2-2', 't2-3'];
+            let allFilled = true;
+            let currentScore = 0;
+
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el.value.trim() !== "") {
+                    el.classList.add('correct-filled');
+                    el.classList.remove('wrong-empty');
+                    currentScore += 2;
+                } else {
+                    el.classList.add('wrong-empty');
+                    el.classList.remove('correct-filled');
+                    currentScore -= 1;
+                    allFilled = false;
+                }
+            });
+
+            t2Submitted = true;
+            scoreT2 = currentScore;
+            document.getElementById('score-task2').innerText = scoreT2;
+
+            if (allFilled) {
+                showModal(true, '批改完成', '太棒了！所有欄位皆已填寫，獲得滿分 6 分！<br>可點擊紅點參考建議答案。');
+            } else {
+                showModal(false, '請注意', '有未填寫的欄位被扣分了 (以紅框標示)。填寫完成後可點擊重置按鈕再次提交！');
+            }
+        }
+
+        function resetTask2() {
+            t2Submitted = false;
+            scoreT2 = 0;
+            document.getElementById('score-task2').innerText = '0';
+            const inputs = ['t2-1', 't2-2', 't2-3'];
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('correct-filled', 'wrong-empty');
+                el.value = '';
+            });
+            document.querySelectorAll('#task2 .ans-red').forEach(ans => ans.style.display = 'none');
+        }
+
+        // ================= 任務三 (雙重邏輯) =================
+        
+        // --- 任務三 P1 (不可互換，填對後消失) ---
+        let selChipT3P1 = null;
+        function selectT3P1Chip(chip) {
+            document.getElementById('bank-t3-p1').querySelectorAll('.mc-chip').forEach(c => c.classList.remove('selected'));
+            chip.classList.add('selected');
+            selChipT3P1 = chip;
+        }
+
+        function fillT3P1Blank(slot, expected, correctMsg, errorMsg) {
+            if (slot.classList.contains('correct')) {
+                const text = slot.dataset.filled;
+                slot.innerHTML = '<i class="fa-solid fa-hand-pointer"></i> 點擊填入';
+                slot.classList.remove('correct');
+                delete slot.dataset.filled;
+                updateScore('t3', -2);
+                const chips = document.getElementById('bank-t3-p1').querySelectorAll('.mc-chip');
+                for (let c of chips) {
+                    if (c.dataset.text === text) { c.classList.remove('used'); c.style.display = 'inline-block'; break; }
+                }
+                return;
+            }
+            if (!selChipT3P1) {
+                showModal(false, '請先選擇選項', '請先點選第一部分的詞彙選項喔！');
+                return;
+            }
+
+            const selectedText = selChipT3P1.dataset.text;
+            if (selectedText === expected) {
+                slot.innerHTML = selectedText;
+                slot.classList.add('correct');
+                slot.dataset.filled = selectedText;
+                selChipT3P1.style.display = 'none';
+                selChipT3P1.classList.add('used');
+                selChipT3P1.classList.remove('selected');
+                selChipT3P1 = null;
+                updateScore('t3', 2);
+                showModal(true, '填寫正確！', correctMsg);
+            } else {
+                updateScore('t3', -1);
+                selChipT3P1.classList.remove('selected');
+                selChipT3P1.classList.add('wrong');
+                setTimeout(() => { document.querySelectorAll('#bank-t3-p1 .mc-chip.wrong').forEach(c => c.classList.remove('wrong')); }, 400);
+                selChipT3P1 = null;
+                showModal(false, '想一想...', errorMsg);
+            }
+        }
+
+        // --- 任務三 P2 (多重選擇，選項不消失) ---
+        let selChipT3P2 = null;
+        function selectT3P2Chip(chip) {
+            document.getElementById('bank-t3-p2').querySelectorAll('.mc-chip').forEach(c => c.classList.remove('selected'));
+            chip.classList.add('selected');
+            selChipT3P2 = chip;
+        }
+
+        function fillT3P2Blank(slot, expectedArr, correctMsg, errorMsg) {
+            if (slot.classList.contains('correct')) {
+                slot.innerHTML = '<i class="fa-solid fa-hand-pointer"></i> 點擊填入';
+                slot.classList.remove('correct');
+                delete slot.dataset.filled;
+                updateScore('t3', -2);
+                return; 
+            }
+            if (!selChipT3P2) {
+                showModal(false, '請先選擇選項', '請先點選第二部分的詞彙選項喔！');
+                return;
+            }
+
+            const selectedText = selChipT3P2.dataset.text;
+            
+            if (expectedArr.includes(selectedText)) {
+                // 移除「重複作答」檢查，允許學生多次選擇並填入不同空格
+                slot.innerHTML = selectedText;
+                slot.classList.add('correct');
+                slot.dataset.filled = selectedText;
+                selChipT3P2.classList.remove('selected');
+                selChipT3P2 = null;
+                updateScore('t3', 2);
+                showModal(true, '填寫正確！', correctMsg);
+            } else {
+                updateScore('t3', -1);
+                selChipT3P2.classList.remove('selected');
+                selChipT3P2.classList.add('wrong');
+                setTimeout(() => { document.querySelectorAll('#bank-t3-p2 .mc-chip.wrong').forEach(c => c.classList.remove('wrong')); }, 400);
+                selChipT3P2 = null;
+                showModal(false, '想一想...', errorMsg);
+            }
+        }
+
+        // --- 任務三重置 ---
+        function resetTask3() {
+            scoreT3 = 0; document.getElementById('score-task3').innerText = '0';
+            const container = document.getElementById('task3');
+            container.querySelectorAll('.match-blank').forEach(slot => {
+                slot.innerHTML = '<i class="fa-solid fa-hand-pointer"></i> 點擊填入';
+                slot.classList.remove('correct');
+                delete slot.dataset.filled;
+            });
+            // 重置 P1
+            document.getElementById('bank-t3-p1').querySelectorAll('.mc-chip').forEach(c => {
+                c.classList.remove('selected', 'wrong', 'used');
+                c.style.display = 'inline-block';
+            });
+            // 重置 P2
+            document.getElementById('bank-t3-p2').querySelectorAll('.mc-chip').forEach(c => {
+                c.classList.remove('selected', 'wrong');
+            });
+            selChipT3P1 = null;
+            selChipT3P2 = null;
+        }
+
+        // ================= 總分結算邏輯 =================
+        function calculateTotalScore() {
+            const total = scoreT1 + scoreT2 + scoreT3;
+            document.getElementById('final-score-number').innerText = total;
+            
+            const displayDiv = document.getElementById('total-score-display');
+            displayDiv.style.display = 'block';
+            
+            // 重新觸發動畫
+            displayDiv.classList.remove('highlight-pulse');
+            void displayDiv.offsetWidth; 
+            displayDiv.classList.add('highlight-pulse');
+            
+            let msg = '';
+            if (total >= 30) {
+                msg = '太厲害了！你完全掌握了宣傳推介文書的精髓，未來的行銷大師就是你！';
+            } else if (total >= 15) {
+                msg = '表現得很不錯喔！已經掌握了大部分的宣傳策略技巧，繼續加油！';
+            } else {
+                msg = '繼續努力！可以再多回顧一下前面的內容，熟能生巧喔！';
+            }
+            showModal(true, '結算完成！', `你的總分是：<strong style="color:#d63031; font-size:1.2rem;">${total}</strong> 分<br><br>${msg}`);
+        }
+
+        // ================= 匯出功能 =================
+        function exportToImage(btnElement) {
+            const container = document.getElementById('exportContent');
+            if(!container) return;
+            const originalHTML = btnElement.innerHTML;
+            btnElement.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 處理中...';
+            btnElement.style.pointerEvents = 'none';
+
+            const activePage = document.querySelector('.page.active');
+            if(activePage) { activePage.style.animation = 'none'; activePage.style.opacity = '1'; activePage.style.transform = 'none'; }
+
+            html2canvas(container, { scale: 2, backgroundColor: "#f4f7f6", useCORS: true, allowTaint: false, logging: false }).then(canvas => {
+                try {
+                    const imageURL = canvas.toDataURL("image/png");
+                    const link = document.createElement("a"); link.href = imageURL; link.download = "綜合練習_學生作答.png";
+                    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+                } catch (e) {
+                    alert("圖片匯出完成，但部分圖片受限無法擷取！\n如需完整截圖，請改用【儲存本頁 (PDF)】功能。");
+                }
+                btnElement.innerHTML = originalHTML; btnElement.style.pointerEvents = 'auto';
+                if(activePage) { activePage.style.animation = ''; activePage.style.opacity = ''; activePage.style.transform = ''; }
+            }).catch(err => {
+                alert("圖片匯出失敗，請稍後再試！"); btnElement.innerHTML = originalHTML; btnElement.style.pointerEvents = 'auto';
+            });
+        }
+
+        function exportHTMLToWord() {
+            var header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>綜合練習</title><style>body { font-family: 'Microsoft JhengHei', sans-serif; color: #3d4852; line-height: 1.6; } h1 { font-size: 24pt; color: #2d3436; margin-bottom: 10px; } </style></head><body>";
+            var footer = "</body></html>";
+            var activePage = document.querySelector('.page.active');
+            if(!activePage) return;
+            var cloneNode = activePage.cloneNode(true);
+            
+            cloneNode.style.display = 'block'; cloneNode.style.opacity = '1'; cloneNode.style.animation = 'none';
+            
+            cloneNode.querySelectorAll('.free-textarea').forEach(function(input) {
+                var span = document.createElement('div');
+                var txt = input.value.trim();
+                span.innerHTML = (txt === "") ? "<br>_________________________________________<br>" : txt.replace(/\n/g, '<br>');
+                span.style.color = "#0984e3"; span.style.fontWeight = "bold"; span.style.border = "1px solid #cbd5e0"; span.style.padding = "10px";
+                input.parentNode.replaceChild(span, input);
+            });
+
+            cloneNode.querySelectorAll('.match-blank').forEach(function(slot) {
+                if(slot.classList.contains('correct')) { slot.style.color = "#00b894"; } else { slot.innerText = "_________"; }
+            });
+
+            cloneNode.querySelectorAll('.ans-red').forEach(el => el.style.display = 'block');
+            cloneNode.querySelectorAll('.reset-btn, .hint-dot, .guide-dot, .q-options-container, .error-modal-overlay, .think-guide').forEach(el => el.remove());
+            
+            var sourceHTML = cloneNode.outerHTML;
+            const colorMap = { '--candy-pink': '#ffb5a7', '--candy-peach': '#fcd5ce', '--candy-yellow': '#fdf0d5', '--candy-mint': '#d8e2dc', '--candy-blue': '#a3c4f3', '--candy-purple': '#c8b6ff', '--strong-blue': '#0984e3', '--strong-orange': '#e17055', '--strong-green': '#00b894', '--strong-pink': '#ff7675', '--strong-purple': '#6c5ce7', '--strong-yellow': '#fdcb6e' };
+            for (const [variable, hex] of Object.entries(colorMap)) { sourceHTML = sourceHTML.replace(new RegExp(`var\\(${variable}\\)`, 'g'), hex); }
+
+            var fullHTML = header + sourceHTML + footer;
+            var fileDownload = document.createElement("a");
+            document.body.appendChild(fileDownload);
+            fileDownload.href = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(fullHTML);
+            fileDownload.download = '綜合練習_學生作答.doc';
+            fileDownload.click(); document.body.removeChild(fileDownload);
+        }
+    </script>
+</body>
+</html>
